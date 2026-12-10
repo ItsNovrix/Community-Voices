@@ -51,9 +51,9 @@ Track upcoming features, planned updates, and known issues for all my Devvit app
 
 ## 🚀 Changelog
 
-**Latest Version:** v0.0.12
+**Latest Version:** v0.0.13
 
-* Updated app to latest Devvit release (0.15.3)
+* Updated app to latest Devvit release (0.15.7)
 
 For the full changelog, please visit the Community Voices [GitHub](https://github.com/ItsNovrix/Community-Voices).
 

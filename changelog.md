@@ -1,8 +1,14 @@
 # 🚀 Changelog for Community Voices
 
+## v0.0.13
+
+* Updated app to latest Devvit release (o.15.7).
+
+---
+
 ## v0.0.12
 
-* Updated app to latest Devvit release (0.15.3)
+* Updated app to latest Devvit release (0.15.3).
 
 ---
 
