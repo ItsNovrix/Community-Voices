@@ -1,5 +1,14 @@
 import type { Context } from 'hono';
-import { reddit, redis, settings } from "@devvit/web/server";
+import { reddit, settings } from "@devvit/web/server";
+import {
+  buildPermalinkUrl,
+  findHighlightIndex,
+  getHighlights,
+  normalizeCommentId,
+  normalizePostId,
+  syncPinnedSummary,
+  truncateBody,
+} from '../utils/summary.js';
 
 export const handleCommentCreate = async (c: Context) => {
   try {
@@ -9,8 +18,8 @@ export const handleCommentCreate = async (c: Context) => {
       return c.json({ success: true });
     }
 
-    const commentId = event.comment.id;
-    const postId = event.post.id;
+    const commentId = normalizeCommentId(event.comment.id);
+    const postId = normalizePostId(event.post.id);
     const parentId = event.comment.parentId;
     const authorName = event.author.name;
     const commentBody = event.comment.body || "";
@@ -38,13 +47,12 @@ export const handleCommentCreate = async (c: Context) => {
     const pinnedSummaryEnabled = await settings.get<boolean>('pinnedSummary') ?? true;
     if (!pinnedSummaryEnabled) return c.json({ success: true });
 
-    const ignoreCommand = await settings.get<string>('ignoreCommand') ?? '!ignore';
-    if (commentBody.trim().toLowerCase().startsWith(ignoreCommand.toLowerCase())) {
+    const ignoreCommand = ((await settings.get<string>('ignoreCommand')) ?? '!ignore').trim();
+    if (ignoreCommand && commentBody.trim().toLowerCase().startsWith(ignoreCommand.toLowerCase())) {
       console.log(`[Skip] Comment started with ignore command: ${ignoreCommand}`);
       return c.json({ success: true });
     }
 
-    const vipDescriptor = await settings.get<string>('vipDescriptor') ?? 'VIP users';
     const rawVipFlairs = await settings.get<string>('vipFlairs') ?? '';
     const rawVipUsernames = await settings.get<string>('vipUsernames') ?? '';
     
@@ -56,8 +64,7 @@ export const handleCommentCreate = async (c: Context) => {
     if (vipUsernames.includes(authorName.toLowerCase())) {
       isVip = true;
     } else if (vipFlairs.length > 0) {
-
-      const commentObj = await reddit.getCommentById(`t1_${commentId.replace(/^t1_/, '')}` as `t1_${string}`);
+      const commentObj = await reddit.getCommentById(commentId);
       const authorFlair = commentObj.authorFlair?.text?.toLowerCase() || "";
       if (authorFlair && vipFlairs.some(flair => authorFlair.includes(flair))) {
         isVip = true;
@@ -66,56 +73,19 @@ export const handleCommentCreate = async (c: Context) => {
 
     if (!isVip) return c.json({ success: true });
 
-    const dataRedisKey = `vip_data_${postId}`;
-    const existingData = await redis.get(dataRedisKey);
-    let vipComments: Array<{ author: string, body: string, url: string }> = existingData ? JSON.parse(existingData) : [];
+    const permalinkUrl = buildPermalinkUrl(event.comment.permalink);
+    const highlights = await getHighlights(postId);
 
-    let truncatedBody = commentBody.replace(/[\n\r]/g, " ").trim();
-    if (truncatedBody.length > 250) truncatedBody = truncatedBody.substring(0, 247) + "...";
-
-    vipComments.push({
-      author: authorName,
-      body: truncatedBody,
-      url: `https://www.reddit.com${event.comment.permalink}`
-    });
-
-    await redis.set(dataRedisKey, JSON.stringify(vipComments));
-
-    const totalComments = vipComments.length;
-    let summaryText = `There are ${totalComments} comments from ${vipDescriptor} in this post:\n\n---\n\n`;
-
-    const displayLimit = 5;
-    const commentsToDisplay = vipComments.slice(0, displayLimit);
-
-    commentsToDisplay.forEach(c => {
-      summaryText += `[u/${c.author} commented:](${c.url})\n> ${c.body}\n\n`;
-    });
-
-    if (totalComments > displayLimit) {
-      summaryText += `---\n\n**More replies:**\n`;
-      for (let i = displayLimit; i < totalComments; i++) {
-        summaryText += `${i + 1}. [u/${vipComments[i].author}'s reply](${vipComments[i].url})\n`;
-      }
-    }
-
-    summaryText += `\n---\n*I am a bot, and this action was performed automatically.*`;
-
-    const pinnedIdKey = `pinned_summary_id_${postId}`;
-    const existingPinnedId = await redis.get(pinnedIdKey);
-
-    if (existingPinnedId) {
-
-      const pinnedComment = await reddit.getCommentById(`t1_${existingPinnedId.replace(/^t1_/, '')}` as `t1_${string}`);
-      await pinnedComment.edit({ text: summaryText });
-    } else {
-
-      const newPinnedComment = await reddit.submitComment({
-        id: `t3_${postId.replace(/^t3_/, '')}` as `t3_${string}`,
-        text: summaryText
+    if (findHighlightIndex(highlights, commentId, permalinkUrl) === -1) {
+      highlights.push({
+        id: commentId,
+        author: authorName,
+        body: truncateBody(commentBody),
+        url: permalinkUrl,
+        source: 'vip',
       });
-      await newPinnedComment.distinguish(true);
-      
-      await redis.set(pinnedIdKey, newPinnedComment.id);
+
+      await syncPinnedSummary(postId, highlights);
     }
 
     const setFlairEnabled = await settings.get<boolean>('setFlairAfterCommenting') ?? false;
@@ -124,7 +94,7 @@ export const handleCommentCreate = async (c: Context) => {
       if (targetFlairText) {
         await reddit.setPostFlair({
           subredditName: event.subreddit.name,
-          postId: `t3_${postId.replace(/^t3_/, '')}` as `t3_${string}`,
+          postId,
           text: targetFlairText
         });
       }

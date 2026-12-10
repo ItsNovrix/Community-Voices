@@ -1,23 +1,39 @@
 # Community Voices
 
-Community Voices is an automated moderation utility that highlights posts and comments from verified professionals, VIPs, or specific community members. 
+Community Voices is a moderation utility that highlights important posts and comments—automatically for designated VIPs, or manually on demand!
 
-In large threads, authoritative or expert comments often get buried. This app solves that by automatically detecting replies from your recognized users and aggregating them into a single, constantly updating pinned comment at the top of the post.
+In busy threads, expert answers and standout community comments can easily get buried. Community Voices helps keep them visible by compiling automated VIP replies and moderator-selected comments into a single, continuously updated pinned summary at the top of the post.
 
 ## Core Features
 
-* **Persistent Pinned Summaries:** Detects comments from designated VIP users and compiles them into a unified pinned moderator comment. 
-* **Smart Clutter Prevention:** Instead of creating multiple new comments and unpinning old ones, the app continuously edits its single persistent summary comment. It displays up to 5 blockquoted previews and links any additional replies in a clean overflow list.
-* **Flexible VIP Recognition:** Define your VIPs via specific usernames or by user flairs (e.g., "Pilot", "Developer", "Verified").
-* **Post & Comment Auto-Flairing:** Optionally configure the app to automatically update the post's flair when a VIP submits a new post or replies to an existing thread.
-* **Auto-Sticky Posts:** Automatically pin new posts made by VIP users to Slot 1 or Slot 2.
-* **Opt-Out Command:** VIP users can start their comment with `!ignore` (or a custom command of your choice) to prevent the bot from adding that specific comment to the pinned summary.
+- **Manual Comment Highlighting:** Moderators can highlight any comment—or remove individual VIP or manual highlights—directly from the comment mod menu, even if automated VIP summaries are turned off.
+- **Persistent Pinned Summaries:** Compiles automated VIP replies and manually highlighted comments into a single pinned moderator comment, cleanly separated by a divider when both are present.
+- **Smart Clutter Prevention:** Instead of posting and unpinning multiple comments, the app edits one persistent summary comment in place. Each section displays up to 5 blockquoted previews (up to 350 characters each) with a clean overflow list for additional comments. Removing the final highlight automatically deletes the summary comment.
+- **Flexible VIP Recognition:** Define VIPs by specific usernames or by user flairs (partial, case-insensitive match; e.g., "Pilot", "Developer", "Verified").
+- **Post & Comment Auto-Flairing:** Optionally update post flair automatically when a VIP submits a post, when a VIP comments, or when a moderator manually highlights a comment.
+- **Auto-Sticky Posts:** Automatically pin new posts made by VIP users to Slot 1 or Slot 2.
+- **Opt-Out Command:** Users can start a comment with `!ignore` (or a custom command of your choice) to exclude it from both automatic VIP tracking and manual highlighting.
+
+## Manual Highlighting
+
+Moderators can manage highlighted comments directly from a comment's moderator menu:
+
+- **`[Community Voices] - Highlight Comment`:** Adds the comment to the post's pinned summary under your customizable manual highlight header (default: **Highlighted by moderators**) with a live count. Works independently even if automated VIP summaries are disabled.
+- **`[Community Voices] - Remove Highlight`:** Removes that specific comment from the pinned summary, whether it was added manually or captured automatically from a VIP. If it was the last remaining highlight, Community Voices automatically deletes the pinned summary comment.
+
+> **Built-in guardrails:** Manual highlighting automatically respects the configured ignore command, prevents duplicate entries, and blocks highlighting Community Voices' own comments.
 
 ## Setup & Configuration
 
-Community Voices operates 100% in the background. There are no manual forms or context menus for your moderation team to use. 
+Automated VIP tracking runs completely in the background, while manual highlighting is available anytime from the comment moderator menu.
 
-Everything is configured directly inside Devvit's native **App Settings** page. After installing, simply define your VIP criteria (usernames or flairs), customize your summary descriptor (e.g., "There are X comments from *verified professionals* in this post"), and toggle your desired flair/sticky automations on or off.
+Everything is configured inside Devvit's native **App Settings** page, organized into five sections:
+
+1. **General Settings:** Customize the global ignore command (`!ignore`) and toggle update Modmail notifications.
+2. **Manual Highlighting:** Customize the manual highlight header text and optionally set a post flair when a moderator highlights a comment.
+3. **VIP Identification:** Define VIPs by user flair and/or username.
+4. **VIP Comments:** Toggle pinned VIP summaries, set your VIP descriptor text, include/exclude comment replies, configure post flair updates, and exclude specific post flairs.
+5. **VIP Posts:** Configure automatic post flairing and auto-stickying (Slot 1 or Slot 2) for posts submitted by VIPs.
 
 ---
 
@@ -39,7 +55,7 @@ This app was developed in compliance with [Reddit's Developer Terms](https://www
 
 ## 🆘 Feedback & Support
 
-If you have any feedback/suggestions or need support, visit [r/NovrixApps](https://www.reddit.com/r/NovrixApps).
+If you have any feedback/suggestions or need support, visit [r/NovrixApps](https://reddit.com/r/NovrixApps).
 
 ---
 
@@ -51,9 +67,13 @@ Track upcoming features, planned updates, and known issues for all my Devvit app
 
 ## 🚀 Changelog
 
-**Latest Version:** v0.0.13
+**Latest Version:** v0.0.14
 
-* Updated app to latest Devvit release (0.15.7)
+- Added manual comment highlighting and granular highlight removal.
+- Unified automated VIP comments and manual moderator highlights in the same pinned summary comment.
+- Expanded comment quote previews to 350 characters.
+- Restructured app settings.
+- Added missing Update Notifications toggle under General Settings.
 
 For the full changelog, please visit the Community Voices [GitHub](https://github.com/ItsNovrix/Community-Voices).
 

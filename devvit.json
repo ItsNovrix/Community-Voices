@@ -15,7 +15,25 @@
     "onPostSubmit": "/internal/triggers/on-post-submit",
     "onCommentCreate": "/internal/triggers/on-comment-create"
   },
-"scheduler": {
+  "menu": {
+    "items": [
+      {
+        "label": "[Community Voices] - Highlight Comment",
+        "description": "Highlight this comment",
+        "forUserType": "moderator",
+        "location": "comment",
+        "endpoint": "/internal/menus/highlight-comment"
+      },
+      {
+        "label": "[Community Voices] - Remove Highlight",
+        "description": "Unhighlight this comment",
+        "forUserType": "moderator",
+        "location": "comment",
+        "endpoint": "/internal/menus/remove-highlight"
+      }
+    ]
+  },
+  "scheduler": {
     "tasks": {
       "upgrade_notifier_job": {
         "endpoint": "/internal/scheduler/upgrade-notifier-job"
@@ -25,104 +43,143 @@
   "marketingAssets": {
     "icon": "assets/icon.png"
   },
-    "settings": {
-  "subreddit": {
-    "vip-identification": {
-      "type": "group",
-      "label": "VIP Identification",
-      "helpText": "Configure how Community Voices identifies VIP users.",
-      "fields": {
-        "vipFlairs": {
-          "type": "string",
-          "label": "VIP User Flairs",
-          "helpText": "Comma-separated list of flairs that trigger the bot (e.g., Pilot, Developer, Admin)"
-        },
-        "vipUsernames": {
-          "type": "string",
-          "label": "VIP Usernames",
-          "helpText": "Comma-separated list of specific usernames to treat as VIPs (no u/ needed)"
-        },
-        "vipDescriptor": {
-          "type": "string",
-          "label": "VIP Descriptor Text",
-          "helpText": "Define how VIP users are described in your community. This is used in the header of pinned summary comments: 'There are X comments from [Descriptor] in this post'",
-          "defaultValue": "VIP users"
+  "settings": {
+    "subreddit": {
+      "general-settings": {
+        "type": "group",
+        "label": "General Settings",
+        "helpText": "Global behavior and update notifications for Community Voices.",
+        "fields": {
+          "ignoreCommand": {
+            "type": "string",
+            "label": "Ignore Command",
+            "helpText": "If a comment starts with this command, it will be skipped by automatic VIP tracking and blocked from manual highlighting.",
+            "defaultValue": "!ignore"
+          },
+          "enable_update_notifications": {
+            "type": "boolean",
+            "label": "Update Notifications",
+            "helpText": "Receive a Modmail notification when a new version of Community Voices is available.",
+            "defaultValue": true
+          }
         }
-      }
-    },
+      },
 
-    "vip-comments": {
-      "type": "group",
-      "label": "VIP Comments",
-      "helpText": "Configure how Community Voices handles comments made by VIP users.",
-      "fields": {
-        "pinnedSummary": {
-          "type": "boolean",
-          "label": "Pinned Summary Comment",
-          "helpText": "Enable to add a pinned comment summarizing all comments made by VIP users.",
-          "defaultValue": false
-        },
-        "includeCommentReplies": {
-          "type": "boolean",
-          "label": "Include Comment Replies?",
-          "helpText": "Enable to include replies to other comments when counting comments made by VIP users.",
-          "defaultValue": false
-        },
-        "setFlairAfterCommenting": {
-          "type": "boolean",
-          "label": "Update Post Flair on Comments?",
-          "helpText": "Enable to automatically update the post flair after a VIP user comments.",
-          "defaultValue": false
-        },
-        "vipCommentPostFlairText": {
-          "type": "string",
-          "label": "Post Flair to Use",
-          "helpText": "Enter the post flair to apply after a VIP user comments."
-        },
-        "ignoreCommand": {
-          "type": "string",
-          "label": "Ignore Command",
-          "helpText": "If a VIP starts their comment with this command, the bot will skip it.",
-          "defaultValue": "!ignore"
-        },
-        "ignoredPostFlairs": {
-          "type": "string",
-          "label": "Ignored Post Flairs",
-          "helpText": "Comma-separated list of post flairs to exclude. Exact, case-insensitive matches are required."
+      "manual-highlighting": {
+        "type": "group",
+        "label": "Manual Highlighting",
+        "helpText": "Configure how Community Voices handles comments manually highlighted by moderators.",
+        "fields": {
+          "manualHighlightHeader": {
+            "type": "string",
+            "label": "Manual Highlight Header",
+            "helpText": "Header text used for manually highlighted comments (displays as '**[Header] (X):**').",
+            "defaultValue": "Highlighted by moderators"
+          },
+          "setFlairAfterManualHighlight": {
+            "type": "boolean",
+            "label": "Update Post Flair on Manual Highlights",
+            "helpText": "Enable to automatically update the post flair after a moderator manually highlights a comment.",
+            "defaultValue": false
+          },
+          "manualHighlightPostFlairText": {
+            "type": "string",
+            "label": "Post Flair to Apply",
+            "helpText": "Enter the post flair to apply after a moderator manually highlights a comment."
+          }
         }
-      }
-    },
+      },
 
-    "vip-posts": {
-      "type": "group",
-      "label": "VIP Posts",
-      "helpText": "Configure how Community Voices handles posts submitted by VIP users.",
-      "fields": {
-        "setFlairAfterPosting": {
-          "type": "boolean",
-          "label": "Update Post Flair on VIP Posts?",
-          "helpText": "Enable to automatically update the post flair after a VIP user submits a post.",
-          "defaultValue": false
-        },
-        "vipPostFlairText": {
-          "type": "string",
-          "label": "Post Flair to Use",
-          "helpText": "Enter the post flair to apply after a VIP user submits a post."
-        },
-        "autoStickyVipPosts": {
-          "type": "select",
-          "label": "Auto-Sticky Posts Made by VIP Users?",
-          "options": [
-            { "label": "Do Not Sticky", "value": "none" },
-            { "label": "Slot 1", "value": "1" },
-            { "label": "Slot 2", "value": "2" }
-          ],
-          "defaultValue": "none"
+      "vip-identification": {
+        "type": "group",
+        "label": "VIP Identification",
+        "helpText": "Configure how Community Voices identifies VIP users.",
+        "fields": {
+          "vipFlairs": {
+            "type": "string",
+            "label": "VIP User Flairs",
+            "helpText": "Comma-separated list of user flairs that identify VIPs (partial, case-insensitive match; e.g., Pilot, Developer, Admin)."
+          },
+          "vipUsernames": {
+            "type": "string",
+            "label": "VIP Usernames",
+            "helpText": "Comma-separated list of specific usernames to treat as VIPs (no u/ needed)."
+          }
+        }
+      },
+
+      "vip-comments": {
+        "type": "group",
+        "label": "VIP Comments",
+        "helpText": "Configure how Community Voices handles comments made by VIP users.",
+        "fields": {
+          "pinnedSummary": {
+            "type": "boolean",
+            "label": "Enable Pinned Summary Comment",
+            "helpText": "Enable to add a pinned comment summarizing all comments made by VIP users.",
+            "defaultValue": false
+          },
+          "vipDescriptor": {
+            "type": "string",
+            "label": "VIP Descriptor Text",
+            "helpText": "Define how VIP users are described in your community. Used in the pinned summary header: 'There are X comments from [Descriptor] in this post'.",
+            "defaultValue": "VIP users"
+          },
+          "includeCommentReplies": {
+            "type": "boolean",
+            "label": "Include Comment Replies",
+            "helpText": "Enable to include replies to other comments when tracking comments made by VIP users.",
+            "defaultValue": false
+          },
+          "setFlairAfterCommenting": {
+            "type": "boolean",
+            "label": "Update Post Flair on VIP Comments",
+            "helpText": "Enable to automatically update the post flair after a VIP user comments.",
+            "defaultValue": false
+          },
+          "vipCommentPostFlairText": {
+            "type": "string",
+            "label": "Post Flair to Apply",
+            "helpText": "Enter the post flair to apply after a VIP user comments."
+          },
+          "ignoredPostFlairs": {
+            "type": "string",
+            "label": "Ignored Post Flairs",
+            "helpText": "Comma-separated list of post flairs to exclude from automatic VIP comment tracking (exact, case-insensitive match)."
+          }
+        }
+      },
+
+      "vip-posts": {
+        "type": "group",
+        "label": "VIP Posts",
+        "helpText": "Configure how Community Voices handles posts submitted by VIP users.",
+        "fields": {
+          "setFlairAfterPosting": {
+            "type": "boolean",
+            "label": "Update Post Flair on VIP Posts",
+            "helpText": "Enable to automatically update the post flair after a VIP user submits a post.",
+            "defaultValue": false
+          },
+          "vipPostFlairText": {
+            "type": "string",
+            "label": "Post Flair to Apply",
+            "helpText": "Enter the post flair to apply after a VIP user submits a post."
+          },
+          "autoStickyVipPosts": {
+            "type": "select",
+            "label": "Auto-Sticky VIP Posts",
+            "options": [
+              { "label": "Do Not Sticky", "value": "none" },
+              { "label": "Slot 1", "value": "1" },
+              { "label": "Slot 2", "value": "2" }
+            ],
+            "defaultValue": "none"
+          }
         }
       }
     }
-  }
-},
+  },
   "dev": {
     "subreddit": "NovrixLabs"
   }

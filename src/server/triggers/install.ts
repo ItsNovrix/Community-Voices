@@ -12,7 +12,7 @@ export const handleAppInstall = async (c: Context) => {
     let firstMsg = `Hello r/${subreddit.name} mods,\n\n`;
 
     firstMsg += `Thanks for installing **Community Voices**!\n\n`;
-    firstMsg += `Community Voices highlights comments made by important users within your community!\n\n`;
+    firstMsg += `Highlight important posts and comments automatically or on demand!\n\n`;
 
     /* QUICK START */
     firstMsg += `**How to use Community Voices:**\n\n\n`;
@@ -24,17 +24,19 @@ export const handleAppInstall = async (c: Context) => {
 
     /* DEFAULTS & NOTIFICATIONS */
     firstMsg += `**Defaults & notifications:**\n\n\n`;
-    firstMsg += `- An **internal mod note** is added automatically after all actions performed by Comment Daemon\n`;
+    firstMsg += `- An **internal mod note** is added automatically after all actions performed by Community Voices.\n`;
     firstMsg += `- **Pinned summary comments are OFF by default** but can easily be enabled in the app settings.\n`;
     firstMsg += `- **Comment replies targeting is OFF by default** but can easily be enabled in the app settings.\n`;
-    firstMsg += `- The default ignore command is **!ignore**. You can customize this command in the app settings.\n\n`;
+    firstMsg += `- The default ignore command is **!ignore**. You can customize this command in the app settings.\n`;
+    firstMsg += `- **App upgrade notifications are ON by default** but can easily be toggled off in the app settings.\n\n`;
 
     /* FEATURES */
     firstMsg += `**Features you can use today:**\n\n\n`;
+    firstMsg += `- Manually highlight or unhighlight comments.\n`;
+    firstMsg += `- Automatically pin a summary comment on posts summarizing all comments made by VIP users.\n`;
     firstMsg += `- Target VIP users by **user flair** (comma-separated list).\n`;
     firstMsg += `- Target VIP users by **username** (comma-separated list).\n`;
-    firstMsg += `- Pin a summary comment on posts summarizing all comments made by VIP users.\n`;
-    firstMsg += `- Include replies to other comments in pinned comment summaries.\n`;
+    firstMsg += `- Include VIP replies to comments in pinned comment summaries.\n`;
     firstMsg += `- Update post flair when a VIP user comments on a post.\n`;
     firstMsg += `- Auto-sticky posts made by VIP users.\n\n`;
 

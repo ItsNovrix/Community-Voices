@@ -1,5 +1,15 @@
 # 🚀 Changelog for Community Voices
 
+## v0.0.14
+
+* Added manual comment highlighting and granular highlight removal.
+* Unified automated VIP comments and manual moderator highlights in the same pinned summary comment.
+* Expanded comment quote previews to 350 characters.
+* Restructured app settings.
+* Added missing Update Notifications toggle under General Settings.
+
+---
+
 ## v0.0.13
 
 * Updated app to latest Devvit release (o.15.7).
