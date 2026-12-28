@@ -4,12 +4,14 @@ import {
   buildPermalinkUrl,
   findHighlightIndex,
   getHighlights,
+  hasTagCommand,
   getPinnedIdRedisKey,
   normalizeCommentId,
   normalizePostId,
   syncPinnedSummary,
   truncateBody,
 } from '../utils/summary.js';
+
 
 interface MenuPayload {
   targetId?: string;
@@ -30,8 +32,8 @@ export const handleHighlightComment = async (c: Context) => {
 
     const commentId = normalizeCommentId(payload.targetId);
     const commentObj = await reddit.getCommentById(commentId);
+    const commentBody = commentObj.body || '';
 
-    // Block highlighting any comment authored by Community Voices itself
     const appUser = await reddit.getAppUser();
     if (appUser?.username && commentObj.authorName.toLowerCase() === appUser.username.toLowerCase()) {
       return c.json({
@@ -42,11 +44,10 @@ export const handleHighlightComment = async (c: Context) => {
       });
     }
 
-    // Respect the configured ignore command
     const ignoreCommand = ((await settings.get<string>('ignoreCommand')) ?? '!ignore').trim();
     if (
       ignoreCommand &&
-      commentObj.body.trim().toLowerCase().startsWith(ignoreCommand.toLowerCase())
+      commentBody.trim().toLowerCase().startsWith(ignoreCommand.toLowerCase())
     ) {
       return c.json({
         showToast: {
@@ -55,6 +56,17 @@ export const handleHighlightComment = async (c: Context) => {
         },
       });
     }
+
+    if (hasTagCommand(commentBody)) {
+      return c.json({
+        showToast: {
+          text: 'Comments containing !notag or !allowtag commands cannot be highlighted.',
+          appearance: 'neutral',
+        },
+      });
+    }
+
+
 
     const postId = normalizePostId(commentObj.postId);
     const permalinkUrl = buildPermalinkUrl(commentObj.permalink);
@@ -72,7 +84,7 @@ export const handleHighlightComment = async (c: Context) => {
     highlights.push({
       id: commentId,
       author: commentObj.authorName,
-      body: truncateBody(commentObj.body || ''),
+      body: truncateBody(commentBody),
       url: permalinkUrl,
       source: 'manual',
     });

@@ -14,6 +14,32 @@ const TRUNCATE_LENGTH = 350;
 const DISPLAY_LIMIT = 5;
 const MAX_COMMENT_LENGTH = 9500;
 const BOT_FOOTER = `\n---\n*I am a bot, and this action was performed automatically.*`;
+const NO_TAG_REGEX = /(^|\s)!notag(\b|$)/i;
+const ALLOW_TAG_REGEX = /(^|\s)!allowtag(\b|$)/i;
+
+export function hasTagCommand(body: string): 'notag' | 'allowtag' | null {
+  if (NO_TAG_REGEX.test(body)) return 'notag';
+  if (ALLOW_TAG_REGEX.test(body)) return 'allowtag';
+  return null;
+}
+
+export function getNoTagRedisKey(username: string): string {
+  return `no_tag_${username.toLowerCase()}`;
+}
+
+export async function isUserOptedOutOfTags(username: string): Promise<boolean> {
+  const value = await redis.get(getNoTagRedisKey(username));
+  return value === 'true';
+}
+
+export async function setUserTagOptOut(username: string, optOut: boolean): Promise<void> {
+  const key = getNoTagRedisKey(username);
+  if (optOut) {
+    await redis.set(key, 'true');
+  } else {
+    await redis.del(key);
+  }
+}
 
 export function normalizePostId(postId: string): `t3_${string}` {
   return `t3_${postId.replace(/^t3_/, '')}` as `t3_${string}`;
@@ -69,18 +95,30 @@ export function findHighlightIndex(
   });
 }
 
-function renderCommentList(items: HighlightedComment[], moreLabel: string): string {
+function renderCommentList(
+  items: HighlightedComment[],
+  moreLabel: string,
+  tagUsersGlobally: boolean,
+  optedOutUsers: Set<string>
+): string {
   let section = '';
   const commentsToDisplay = items.slice(0, DISPLAY_LIMIT);
 
+  const formatAuthor = (author: string) => {
+    if (!tagUsersGlobally || optedOutUsers.has(author.toLowerCase())) {
+      return author;
+    }
+    return `u/${author}`;
+  };
+
   commentsToDisplay.forEach((c) => {
-    section += `[u/${c.author} commented:](${c.url})\n> ${c.body}\n\n`;
+    section += `[${formatAuthor(c.author)} commented:](${c.url})\n> ${c.body}\n\n`;
   });
 
   if (items.length > DISPLAY_LIMIT) {
     section += `---\n\n**${moreLabel}:**\n`;
     for (let i = DISPLAY_LIMIT; i < items.length; i++) {
-      section += `${i + 1}. [u/${items[i].author}'s comment](${items[i].url})\n`;
+      section += `${i + 1}. [${formatAuthor(items[i].author)}'s comment](${items[i].url})\n`;
     }
     section += `\n`;
   }
@@ -91,7 +129,9 @@ function renderCommentList(items: HighlightedComment[], moreLabel: string): stri
 export function buildSummaryText(
   items: HighlightedComment[],
   vipDescriptor: string,
-  manualHeader: string
+  manualHeader: string,
+  tagUsersGlobally: boolean,
+  optedOutUsers: Set<string>
 ): string {
   // Legacy entries without a source field default to 'vip'
   const vipItems = items.filter((item) => (item.source ?? 'vip') === 'vip');
@@ -103,7 +143,7 @@ export function buildSummaryText(
     const verb = vipItems.length === 1 ? 'is' : 'are';
     const word = vipItems.length === 1 ? 'comment' : 'comments';
     body += `There ${verb} ${vipItems.length} ${word} from ${vipDescriptor} in this post:\n\n---\n\n`;
-    body += renderCommentList(vipItems, 'More replies');
+    body += renderCommentList(vipItems, 'More replies', tagUsersGlobally, optedOutUsers);
   }
 
   if (manualItems.length > 0) {
@@ -113,7 +153,7 @@ export function buildSummaryText(
     } else {
       body += `**${manualHeader} (${manualItems.length}):**\n\n---\n\n`;
     }
-    body += renderCommentList(manualItems, 'More highlights');
+    body += renderCommentList(manualItems, 'More highlights', tagUsersGlobally, optedOutUsers);
   }
 
   const maxBodyLength = MAX_COMMENT_LENGTH - BOT_FOOTER.length;
@@ -134,7 +174,6 @@ export async function syncPinnedSummary(
   const pinnedIdKey = getPinnedIdRedisKey(normalizedPostId);
   const existingPinnedId = await redis.get(pinnedIdKey);
 
-  // If no highlights remain, delete the bot's sticky comment and clean up Redis
   if (items.length === 0) {
     if (existingPinnedId) {
       try {
@@ -154,8 +193,27 @@ export async function syncPinnedSummary(
   const vipDescriptor = ((await settings.get<string>('vipDescriptor')) ?? '').trim() || 'VIP users';
   const manualHeader =
     ((await settings.get<string>('manualHighlightHeader')) ?? '').trim() || 'Highlighted by moderators';
+  const tagUsersGlobally = (await settings.get<boolean>('tagUsersInSummary')) ?? true;
 
-  const summaryText = buildSummaryText(items, vipDescriptor, manualHeader);
+  const optedOutUsers = new Set<string>();
+  if (tagUsersGlobally) {
+    const uniqueAuthors = Array.from(new Set(items.map((item) => item.author.toLowerCase())));
+    await Promise.all(
+      uniqueAuthors.map(async (author) => {
+        if (await isUserOptedOutOfTags(author)) {
+          optedOutUsers.add(author);
+        }
+      })
+    );
+  }
+
+  const summaryText = buildSummaryText(
+    items,
+    vipDescriptor,
+    manualHeader,
+    tagUsersGlobally,
+    optedOutUsers
+  );
 
   if (existingPinnedId) {
     try {

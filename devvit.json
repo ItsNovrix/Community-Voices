@@ -50,6 +50,12 @@
         "label": "General Settings",
         "helpText": "Global behavior and update notifications for Community Voices.",
         "fields": {
+          "tagUsersInSummary": {
+            "type": "boolean",
+            "label": "Tag Users in Summaries",
+            "helpText": "Include 'u/' before usernames in pinned summary comments. Turn off to prevent username mention notifications across the entire subreddit.",
+            "defaultValue": true
+          },
           "ignoreCommand": {
             "type": "string",
             "label": "Ignore Command",

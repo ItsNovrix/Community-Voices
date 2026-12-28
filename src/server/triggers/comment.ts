@@ -4,8 +4,10 @@ import {
   buildPermalinkUrl,
   findHighlightIndex,
   getHighlights,
+  hasTagCommand,
   normalizeCommentId,
   normalizePostId,
+  setUserTagOptOut,
   syncPinnedSummary,
   truncateBody,
 } from '../utils/summary.js';
@@ -23,6 +25,37 @@ export const handleCommentCreate = async (c: Context) => {
     const parentId = event.comment.parentId;
     const authorName = event.author.name;
     const commentBody = event.comment.body || "";
+
+    const tagCommand = hasTagCommand(commentBody);
+    if (tagCommand) {
+      const botFooter = `\n\n*I am a bot, and this action was performed automatically.*`;
+      let replyText = '';
+
+      if (tagCommand === 'notag') {
+        await setUserTagOptOut(authorName, true);
+        replyText = `Got it! You won't be tagged in Community Voices summaries moving forward. If you wish to reverse this, simply use the \`!allowtag\` command.${botFooter}`;
+      } else {
+        const tagUsersGlobally = (await settings.get<boolean>('tagUsersInSummary')) ?? true;
+        if (!tagUsersGlobally) {
+          replyText = `Tagging has been disabled globally for this subreddit. If you have any questions or concerns, please message the mod team.${botFooter}`;
+        } else {
+          await setUserTagOptOut(authorName, false);
+          replyText = `Got it! You will now be tagged in Community Voices summaries moving forward. If you wish to reverse this, simply use the \`!notag\` command.${botFooter}`;
+        }
+      }
+
+      try {
+        await reddit.submitComment({
+          id: commentId,
+          text: replyText,
+        });
+      } catch (replyError) {
+        console.error('[Warning] Failed to reply to tag preference command:', replyError);
+      }
+
+      return c.json({ success: true });
+    }
+
     const includeReplies = await settings.get<boolean>('includeCommentReplies') ?? false;
 
     if (!includeReplies && !parentId.startsWith('t3_')) {
@@ -44,8 +77,12 @@ export const handleCommentCreate = async (c: Context) => {
       }
     }
 
-    const pinnedSummaryEnabled = await settings.get<boolean>('pinnedSummary') ?? true;
-    if (!pinnedSummaryEnabled) return c.json({ success: true });
+    const pinnedSummaryEnabled = await settings.get<boolean>('pinnedSummary') ?? false;
+    const setFlairEnabled = await settings.get<boolean>('setFlairAfterCommenting') ?? false;
+
+    if (!pinnedSummaryEnabled && !setFlairEnabled) {
+      return c.json({ success: true });
+    }
 
     const ignoreCommand = ((await settings.get<string>('ignoreCommand')) ?? '!ignore').trim();
     if (ignoreCommand && commentBody.trim().toLowerCase().startsWith(ignoreCommand.toLowerCase())) {
@@ -73,22 +110,23 @@ export const handleCommentCreate = async (c: Context) => {
 
     if (!isVip) return c.json({ success: true });
 
-    const permalinkUrl = buildPermalinkUrl(event.comment.permalink);
-    const highlights = await getHighlights(postId);
+    if (pinnedSummaryEnabled) {
+      const permalinkUrl = buildPermalinkUrl(event.comment.permalink);
+      const highlights = await getHighlights(postId);
 
-    if (findHighlightIndex(highlights, commentId, permalinkUrl) === -1) {
-      highlights.push({
-        id: commentId,
-        author: authorName,
-        body: truncateBody(commentBody),
-        url: permalinkUrl,
-        source: 'vip',
-      });
+      if (findHighlightIndex(highlights, commentId, permalinkUrl) === -1) {
+        highlights.push({
+          id: commentId,
+          author: authorName,
+          body: truncateBody(commentBody),
+          url: permalinkUrl,
+          source: 'vip',
+        });
 
-      await syncPinnedSummary(postId, highlights);
+        await syncPinnedSummary(postId, highlights);
+      }
     }
 
-    const setFlairEnabled = await settings.get<boolean>('setFlairAfterCommenting') ?? false;
     if (setFlairEnabled) {
       const targetFlairText = await settings.get<string>('vipCommentPostFlairText') ?? '';
       if (targetFlairText) {

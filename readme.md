@@ -35,6 +35,17 @@ Everything is configured inside Devvit's native **App Settings** page, organized
 4. **VIP Comments:** Toggle pinned VIP summaries, set your VIP descriptor text, include/exclude comment replies, configure post flair updates, and exclude specific post flairs.
 5. **VIP Posts:** Configure automatic post flairing and auto-stickying (Slot 1 or Slot 2) for posts submitted by VIPs.
 
+## Tagging & Ping Opt-Out Controls
+
+Community Voices gives both moderators and individual users control over `u/` mention pings in pinned summary comments.
+
+* **Global Setting (`Tag Users in Summary`):** Located under **General Settings**. Moderators can toggle username tagging on or off for the entire subreddit. When disabled, no `u/` pings are sent in summary comments regardless of individual user preferences.
+* **Per-User Commands (`!notag` / `!allowtag`):** When global tagging is enabled, users can include either command anywhere in a comment to manage their own ping preference:
+  * **`!notag`** — Opts the user out of `u/` pings in future summary comments.
+  * **`!allowtag`** — Opts the user back in to `u/` pings.
+* **Precedence:** The global subreddit setting is always checked first, followed by individual user opt-outs stored in Redis.
+* **Highlight Guardrail:** Comments containing `!notag`, `!allowtag`, or `!ignore` are automatically blocked from being highlighted.
+
 ---
 
 ## 📚 Resources
@@ -67,13 +78,13 @@ Track upcoming features, planned updates, and known issues for all my Devvit app
 
 ## 🚀 Changelog
 
-**Latest Version:** v0.0.14
+**Latest Version:** v0.0.15
 
-- Added manual comment highlighting and granular highlight removal.
-- Unified automated VIP comments and manual moderator highlights in the same pinned summary comment.
-- Expanded comment quote previews to 350 characters.
-- Restructured app settings.
-- Added missing Update Notifications toggle under General Settings.
+- Added a global setting in app settings and manual commands so users can opt out of `u/` pings.
+- Fixed an issue where VIP post flair updates required pinned summaries to be enabled.
+- Fixed VIP post auto-sticky slot detection.
+- Cleaned up install/upgrade message formatting.
+- Updated app to the latest Devvit release (0.15.9).
 
 For the full changelog, please visit the Community Voices [GitHub](https://github.com/ItsNovrix/Community-Voices).
 

@@ -16,8 +16,12 @@ export const handleAppUpgrade = async (c: Context) => {
 
     /* WHAT'S NEW */
     firstMsg += `**What's new (highlights):**\n\n\n`;
-    firstMsg += `- **Devvit Version Update** — Community Voices has been updated to the latest Devvit release (0.15.7).\n`;
-    firstMsg += `- **App Triggers Update** — Updated app install and update triggers.\n\n`;
+    firstMsg += `- **Manual Comment Highlighting** — Functionality has been added to manually highlight comments and add them to pinned summaries.\n`;
+    firstMsg += `- **Granular Highlight Removal** — Functionality has been added to remove specific highlighted comments from pinned summaries.\n`;
+    firstMsg += `- **Expanded Comment Quotes** — Comment quote truncation has been raised to 350 characters in pinned summaries.\n`;
+    firstMsg += `- **Tagging Opt-Out** — Added a global setting in app settings and manual commands so users can opt out of \`u/\` pings.\n`;
+    firstMsg += `- **Reorganized Settings Layout** — Cleaned up app settings into more clear groupings.\n`;
+    firstMsg += `- **Devvit Version Update** — Community Voices has been updated to the latest Devvit release (0.15.9).\n\n`;
 
     /* REMINDERS */
     firstMsg += `**Good to know / reminders:**\n\n\n`;
@@ -33,7 +37,7 @@ export const handleAppUpgrade = async (c: Context) => {
     /* FOOTER */
     firstMsg += `[Terms & Conditions](https://www.reddit.com/r/NovrixApps/wiki/community-voices/terms-and-conditions) | `;
     firstMsg += `[Privacy Policy](https://www.reddit.com/r/NovrixApps/wiki/community-voices/privacy-policy/) | `;
-    firstMsg += `[Feedback/Support](https://reddit.com/r/NovrixApps) | `,
+    firstMsg += `[Feedback/Support](https://reddit.com/r/NovrixApps) | `;
 	  firstMsg += `[Novrix Labs Trello Board](https://trello.com/b/1TdocvRg/novrix-labs)\n\n`;
 
     await reddit.sendPrivateMessageAsSubreddit({

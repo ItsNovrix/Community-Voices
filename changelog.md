@@ -1,5 +1,15 @@
 # 🚀 Changelog for Community Voices
 
+## v0.0.15
+
+* Added a global setting in app settings and manual commands so users can opt out of \`u/\` pings.
+* Fixed an issue where VIP post flair updates required pinned summaries to be enabled.
+* Fixed VIP post auto-sticky slot detection.
+* Cleaned up install/upgrade message formatting.
+* Updated app to the latest Devvit release (0.15.9).
+
+---
+
 ## v0.0.14
 
 * Added manual comment highlighting and granular highlight removal.

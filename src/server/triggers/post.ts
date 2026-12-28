@@ -25,7 +25,6 @@ export const handlePostSubmit = async (c: Context) => {
     if (vipUsernames.includes(authorName.toLowerCase())) {
       isVip = true;
     } else if (vipFlairs.length > 0) {
-
       const authorFlair = postObj.authorFlair?.text?.toLowerCase() || "";
       if (authorFlair && vipFlairs.some(flair => authorFlair.includes(flair))) {
         isVip = true;
@@ -48,14 +47,12 @@ export const handlePostSubmit = async (c: Context) => {
       }
     }
 
-    const autoStickySetting = await settings.get<string>('autoStickyVipPosts') ?? 'none';
-    if (autoStickySetting !== 'none') {
+    const rawAutoSticky = await settings.get<string | string[]>('autoStickyVipPosts');
+    const autoStickySlot = Array.isArray(rawAutoSticky) ? rawAutoSticky[0] : rawAutoSticky;
+
+    if (autoStickySlot === '1' || autoStickySlot === '2') {
       try {
-        if (autoStickySetting === '1') {
-          await (postObj as any).sticky({ num: 1 });
-        } else if (autoStickySetting === '2') {
-          await (postObj as any).sticky({ num: 2 });
-        }
+        await (postObj as any).sticky({ num: autoStickySlot === '1' ? 1 : 2 });
       } catch (e) {
         console.error("Failed to auto-sticky VIP post:", e);
       }
